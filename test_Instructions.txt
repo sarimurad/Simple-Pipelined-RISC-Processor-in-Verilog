@@ -1,0 +1,113 @@
+//Program test (1):
+//Find the average of four registers R1 - R4 
+//The Result in R6, then stored in the memory at address 0x0000
+//Finally load the Result into R0 From address 0x0000 to check the store and lw instrucions  
+	addi r0, r0, 2 	 ==> 	0x3002
+	addi r1, r1, 20	 ==> 	0x3254
+	addi r2, r2, 4 	 ==> 	0x3484 
+	addi r3, r3, 8 	 ==> 	0x36c8
+	addi r4, r4, 2 	 ==> 	0x3902
+	add r5, r1, r2 	 ==> 	0x0a51
+	add r5, r5, r3 	 ==> 	0x0b59
+	add r5, r5, r4 	 ==> 	0x0b61
+	srl r6, r5, r0 	 ==> 	0x0d44
+	sw r6, 0(r7) 	 ==> 	0x5f80
+	lw r0, 0(r7) 	 ==> 	0x4e00
+
+**** 30023254348436c839020a510b590b610d445f804e00DEAD *****
+--------------------------------------------------------------------------------------------------
+//Program test (2):
+//Load 2 numbers from memory (address 0, 1) into R0 and R1
+//add them and store the result in R2,
+//Sub R1 From R0 store the result in R3
+//multiply R0 by 8 (shift Left 3 bit) and store the result in R4
+//divide R0 by 8 (shift right 3 bit) and store the result in R5
+//betwise and between r0 and r1 and the result into r6
+//initially all the Registers are zero's   
+
+	lw r0, 0(r0) ==> 0x4000 
+	lw r1, 1(r1) ==> 0x4041   
+	add r2, r0, r1 ==> 0x0409  
+	sub r3, r0, r1 ==> 0x060a
+	addi r7, r7, 3 ==> 0x3fc3
+	sll r4, r0, r7 ==> 0x083b
+	srl r5, r0, r7 ==> 0x0a3c
+	and r6, r0, r1 ==> 0x0c08
+	andi r7, r0, 0 //to clear r7 ==> 0x21c0
+**** 400042410441060a3fc3083b0a3c0c0821c0DEAD *****
+--------------------------------------------------------------------------------------------------
+//program test (3):
+//program that use function to multiply two numbers
+//the first load to R0, the second operand load to R1, the result stored in R2 and in address 3 in memory
+//all registers are zero initially
+
+	lw r0, 0(r0) 	==> 0x4000
+	lw r1, 1(r1) 	==> 0x4241
+	call 6 		==> 0x1031
+	sw r2, 3(r4)	==> 0x5883
+	lw r7, 3(r4)	==> 0x49c3
+	jmp 11 		==> 0x1058
+
+Mul: 	addi r0, r0, -1	==> 0x303f
+	addi r3, r3, 8	==> 0x36c8
+	add r2, r2, r1	==> 0x0489
+	for r3, r0	==> 0x8600
+	ret		==> 0x1002
+
+*** 400042411031588349c31058303f36c8048986001002DEAD ***
+--------------------------------------------------------------------------------------------------
+Program test (4):
+//program that find the factorial to a specific number using the previous MUL function
+//the operand loaded from the memory into R0
+//all registers are zeros initially
+
+	for(i = N-1; i > 0; i--){
+		N = MUL(N * i)
+	}
+
+
+	lw r1, 0(r0) 	==> 0x4040
+	addi r0, r1, -2 ==> 0x323e
+	addi r3, r3, 10 ==> 0x36ca
+	addi r4, r4, 4	==> 0x3904
+
+	call 8		==> 0x1041
+	addi r1, r2, 0	==> 0x3440
+	for r4, r0	==> 0x8800	
+
+	jmp 13		==> 0x1068
+	
+MUL:	addi r7, r0, 0	==> 0x31c0
+	andi r2, r2, 0	==> 0x2480
+	add r2, r2, r1	==> 0x0489
+	for r3, r7	==> 0x87c0
+	ret 		==> 0x1002
+
+*** 4040323e36ca3904104134408800106831c02480048987c01002DEAD ***	
+
+____________________________________________________________________________
+program test(5)
+find the maximum number from 100 numbers in the memory (address 0 - 99)
+and the result stored in R0
+
+	addi r7, r7, 1	==> 0x3fc1
+	addi r6, r6, 15	==> 0x3d8f
+	sll r7, r7, r6	==> 0x0ff3
+
+	lw r0, 0(r0)	==> 0x4000
+	addi r4, r4, 31 ==> 0x391f
+	addi r4, r4, 18 ==> 0x3912
+	add r4, r4, r4	==> 0x0921
+	addi r5, r5, 8	==> 0x3b48
+
+	lw r6, 1(r1)	==> 0x4381
+	sub r2, r0, r6	==> 0x0432
+	and r2, r2, r7	==> 0x04b8
+	beq r2, r3, 2	==> 0x64c2
+	add r0, r3, r6	==> 0x00f1
+	addi r1, r1, 1	==> 0x3241
+	for r5, r4	==> 0x8b00
+	andi r7, r7, 0	==> 0x2fc0
+	addi r7, r7, 15	==> 0x3fcf
+*** 3fc13d8f0ff34000391f391209213b484381043204b864c200f132418b002fc03fcfDEAD ***
+____________________________________________________________________________
